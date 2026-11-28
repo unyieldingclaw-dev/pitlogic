@@ -69,10 +69,12 @@ if [ "$HAS_UPSTREAM" -eq 1 ]; then
         /^\+[^+]/ && !in_excl { print }
     ' || true)
 else
+    # WHY explicit HEAD: given only negated refs, git log does not default to HEAD and
+    # returns nothing, which silently skipped this scan on every first push of a branch.
     # WHY: --not --remotes finds every commit reachable from HEAD but not from any
     # remote-tracking ref — exactly what a first push would send. --format="" drops
     # commit headers so only patch lines remain.
-    PUSH_DIFF=$(git log --not --remotes --format="" -p 2>&1 | awk '
+    PUSH_DIFF=$(git log HEAD --not --remotes --format="" -p 2>&1 | awk '
         /^\+\+\+ b\// { in_excl = ($0 ~ /^\+\+\+ b\/(fixtures|docs)\//) }
         /^\+[^+]/ && !in_excl { print }
     ' || true)
@@ -104,7 +106,7 @@ check_secret "Generic secret"            'secret[[:space:]]*=[[:space:]]*["'"'"'
 if [ "$HAS_UPSTREAM" -eq 1 ]; then
     PUSH_FILE_LIST=$(git diff --name-only "${REMOTE}..HEAD" 2>/dev/null || true)
 else
-    PUSH_FILE_LIST=$(git log --not --remotes --format="" --name-only 2>/dev/null | sort -u | grep -v '^$' || true)
+    PUSH_FILE_LIST=$(git log HEAD --not --remotes --format="" --name-only 2>/dev/null | sort -u | grep -v '^$' || true)
 fi
 LARGE=$(echo "$PUSH_FILE_LIST" | while IFS= read -r f; do
     if [ -n "$f" ] && [ -f "$f" ]; then

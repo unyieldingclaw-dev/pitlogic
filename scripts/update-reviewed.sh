@@ -18,7 +18,8 @@ FILE_PATH=$(echo "$INPUT" | python3 -c "
 import sys, json
 try:
     d = json.load(sys.stdin)
-    print(d.get('file_path', ''))
+    # WHY: tool arguments are nested under tool_input; top-level kept as fallback
+    print((d.get('tool_input') or {}).get('file_path') or d.get('file_path', ''))
 except Exception:
     print('')
 " 2>/dev/null || true)

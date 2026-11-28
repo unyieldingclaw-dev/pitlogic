@@ -82,10 +82,12 @@ if ($hasUpstream) {
         if (-not $inExcluded -and $_ -match '^\+[^+]') { $_ }
     }
 } else {
+    # WHY explicit HEAD: given only negated refs, git log does not default to HEAD and
+    # returns nothing, which silently skipped this scan on every first push of a branch.
     # WHY: --not --remotes finds every commit reachable from HEAD but not from any
     # remote-tracking ref — this is exactly the set of commits a first push would
     # send. --format="" suppresses commit headers; only the patch lines remain.
-    $pushDiff = git log --not --remotes --format="" -p 2>&1 | ForEach-Object {
+    $pushDiff = git log HEAD --not --remotes --format="" -p 2>&1 | ForEach-Object {
         if ($_ -match '^\+\+\+ b/') { $inExcluded = $_ -match '^\+\+\+ b/(fixtures/|docs/)' }
         if (-not $inExcluded -and $_ -match '^\+[^+]') { $_ }
     }
@@ -109,7 +111,7 @@ $largeFiles = @()
 $pushFileList = if ($hasUpstream) {
     git diff --name-only "$remote..HEAD" 2>&1
 } else {
-    git log --not --remotes --format="" --name-only 2>&1 | Where-Object { $_ -match '\S' } | Sort-Object -Unique
+    git log HEAD --not --remotes --format="" --name-only 2>&1 | Where-Object { $_ -match '\S' } | Sort-Object -Unique
 }
 $pushFileList | ForEach-Object {
     if ($_ -and (Test-Path $_)) {

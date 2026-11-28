@@ -36,3 +36,9 @@ src/dev/
 .pmb-delegation-depth
 # Local-only vendor reference material (not licensed for redistribution)
 docs/private/
+# Hook runtime state (review markers, pending SHAs, error log)
+.claude/.code-review-ok*
+.claude/.change-review-ok*
+.claude/.pending-commit-presha
+.claude/.pending-push-presha
+.pmb-hook-errors.log
