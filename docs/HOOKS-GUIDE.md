@@ -26,13 +26,17 @@ Hooks are one layer in a four-layer enforcement stack. Understanding which layer
 
 ## Default Hooks in This Standard
 
-Configured in `.claude/settings.json`:
+Configured in `.claude/settings.json`.
+
+**Every hook command starts with `cd "${CLAUDE_PROJECT_DIR:-.}" &&`.** Claude Code runs hooks from the session's current directory, which is not always the project root. The scripts use repo-relative paths (`scripts/...`, `memory-bank/...`, `.claude/...`), so without the `cd` a session working in a subfolder such as `src/` silently skips every hook, including the dangerous-command blocker.
+
+**How hooks block:** a blocking hook prints JSON with `hookSpecificOutput.permissionDecision = "deny"` to stdout and exits 0. Exit codes are not the block signal; the `|| true` at the end of each command only keeps a crashed script from producing a hook error.
 
 ### 1. Dangerous-Command Blocker (`PreToolUse` — Bash + PowerShell tools)
 
 Intercepts both Bash and PowerShell tool calls before they run using `scripts/dangerous-commands.ps1`. Enforces 3-tier safety:
 
-**BLOCK** (16 patterns — command exits non-zero, Claude stops):\
+**BLOCK** (16 patterns — tool call denied via `permissionDecision: "deny"`):\
 *Shell:* `rm -rf` · `mkfs` · `dd if=` · `git push --force` · `git push -f` · `DROP TABLE` · `DROP DATABASE` · pipe-to-bash/sh (regex, matches `| bash`, `|bash`, `| sh`, `|sh`)\
 *PowerShell-native:* `Remove-Item -Recurse -Force` · `Remove-Item -Force -Recurse` · `Format-Volume` · `| Invoke-Expression` · `|Invoke-Expression` · `| iex` · `|iex`
 
@@ -47,15 +51,17 @@ If BLOCK or CONFIRM is triggered, the tool call is denied before it executes. WA
 Implemented in `scripts/dangerous-commands.ps1` (Windows/pwsh) and `scripts/dangerous-commands.sh` (POSIX/bash). Configured in `.claude/settings.json` with two matchers — one for `Bash` (with sh fallback) and one for `PowerShell` (PS-only):
 
 ```json
-{ "matcher": "Bash",       "command": "pwsh -NonInteractive -File scripts/dangerous-commands.ps1 2>/dev/null || bash scripts/dangerous-commands.sh 2>/dev/null || true" },
-{ "matcher": "PowerShell", "command": "pwsh -NonInteractive -File scripts/dangerous-commands.ps1 2>/dev/null || true" }
+{ "matcher": "Bash",       "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && pwsh -NonInteractive -File scripts/dangerous-commands.ps1 2>/dev/null || bash scripts/dangerous-commands.sh 2>/dev/null || true" },
+{ "matcher": "PowerShell", "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && pwsh -NonInteractive -File scripts/dangerous-commands.ps1 2>/dev/null || true" }
 ```
+
+**Limits:** matching is by fixed substrings, so reordered or respelled flags (e.g. `rm -fr`, `git push origin main -f`, `+main` refspecs, `Remove-Item x -Recurse -Force`) are not caught, and commands that merely mention a pattern in text are blocked. Treat this as a guard against accidents, not a security boundary. GitHub branch protection on `main` is the backstop for force-pushes and deletions.
 
 **Hook error logging (G2):** if `dangerous-commands.ps1` fails unexpectedly, the catch block appends a timestamped entry to `.pmb-hook-errors.log` (gitignored). `mb doctor` Check 16 surfaces entries from this log as WARN.
 
-### 2. Stop Notification (`Stop`) — excluded from install template
+### 2. Stop Notification (`Stop`) — not installed
 
-The Stop hook is excluded from `templates/.claude/settings.json` because it causes indefinite hangs in headless/remote sessions (no user present to dismiss the notification, stalling the session permanently). If you need a Stop notification in an interactive-only project, add it to that project's local `.claude/settings.json` manually.
+This project does not install a Stop hook. It is excluded because it causes indefinite hangs in headless/remote sessions (no user present to dismiss the notification, stalling the session permanently). If you need a Stop notification in an interactive-only project, add it to that project's local `.claude/settings.json` manually.
 
 ### 3. Contract Scope Check (`PreToolUse` — Write + Edit tools)
 
@@ -83,13 +89,13 @@ Fires before Claude Code compacts context. Runs two content-based quality checks
 
 **Exit codes:**
 - **Exits 0** — both checks pass (or `handoff.md` bypass is present). Compaction proceeds normally.
-- **Exits 2** — one or more checks fail. **Compaction is blocked.** Claude Code treats a non-zero exit from a PreCompact hook as a block signal. The hook prints an actionable message explaining what to do.
+- **Exits 2** — one or more checks fail. The hook prints an actionable message to stderr (the settings command redirects the script's output there so Claude Code shows it). Whether exit 2 actually blocks compaction depends on the Claude Code version; treat it as a visible warning at minimum.
 
 **To unblock:** address the failing check (see below), then retry. Alternatively, create `handoff.md` to bypass the gate (the handoff file signals that session state has been captured via the Handoff Protocol).
 
 **Detection logic (content-based, not mtime):**
 - **Check 1 — `activeContext.md` substantive content:** counts non-frontmatter, non-heading, non-empty lines with ≥20 characters. Requires ≥3 such lines. A file that was only touched (e.g. `last-reviewed` timestamp updated) fails this check.
-- **Check 2 — `progress.md` dated entry:** looks for at least one line starting with today's date (or a markdown heading/list prefix followed by today's date). The date must appear at the start of a line — embedded dates in prose do not count.
+- **Check 2 — `progress.md` dated entry:** looks for at least one line that starts with today's date, or a markdown heading or list item that contains today's date anywhere (this project dates headings at the end: `## Title — YYYY-MM-DD`). Dates in plain prose lines do not count.
 - **Bypass:** `handoff.md` present in the project root skips both checks.
 
 **Fails open:** unexpected errors (missing runtimes, unreadable files) exit 0 silently and log to `.pmb-hook-errors.log`.

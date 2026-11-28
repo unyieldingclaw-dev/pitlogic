@@ -16,8 +16,10 @@ try {
 
     $tool_input = $input_json | ConvertFrom-Json -ErrorAction Stop
 
-    # WHY: Both Write (file_path) and Edit (file_path) use the same field name.
-    $file_path = $tool_input.file_path
+    # WHY: Claude Code nests tool arguments under "tool_input" ({"tool_name":"Edit",
+    # "tool_input":{"file_path":...}}); reading the top level always got nothing, so this
+    # hook never ran. Top-level file_path is kept as a fallback for older payloads.
+    $file_path = if ($tool_input.tool_input.file_path) { $tool_input.tool_input.file_path } else { $tool_input.file_path }
     if ([string]::IsNullOrWhiteSpace($file_path)) { exit 0 }
 
     # WHY: Normalize path separators before checking — Claude may pass forward slashes

@@ -169,7 +169,7 @@ By default, the `check-contract` hook WARNs when a write targets a file outside 
 PMB_CONTRACT_HARD_BLOCK=1
 ```
 
-When this environment variable is set, any out-of-scope write is **blocked** (hook exits 2). Claude Code interprets a non-zero exit from a PreToolUse hook as a hard block — the write tool call is cancelled and the message is shown to the user.
+When this environment variable is set, any out-of-scope write is **blocked**: the hook prints `hookSpecificOutput.permissionDecision = "deny"` with a reason, so Claude Code cancels the write tool call and shows the message. It does not rely on exit codes.
 
 **How to enable:** Add `PMB_CONTRACT_HARD_BLOCK=1` to the `env` block in `.claude/settings.json`:
 
