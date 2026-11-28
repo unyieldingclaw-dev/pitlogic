@@ -30,11 +30,26 @@ function buildChartData(selectedCooks, curves, avgCurve, showAvgLine) {
   });
 }
 
+function formatElapsed(minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
+// WHY from the time range, not from the data points: real cooks rarely have a point at
+// exactly 0 or on every hour (the first reading is minutes after startTime), so picking
+// ticks from existing points could leave the axis with no labels at all.
+function timeTicks(chartData) {
+  const maxT = chartData.length ? chartData[chartData.length - 1].t : 0;
+  const step = maxT < 60 ? 15 : 60;
+  const ticks = [];
+  for (let t = 0; t <= maxT; t += step) ticks.push(t);
+  return ticks;
+}
+
 function CompareTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
-  const h = Math.floor(label / 60);
-  const m = label % 60;
-  const timeLabel = m === 0 ? `${h}h` : `${h}h ${m}m`;
+  const timeLabel = formatElapsed(label);
   return (
     <div style={{
       background: 'var(--surface-raised)', border: '1px solid rgba(255,107,53,0.3)',
@@ -69,8 +84,10 @@ function ChartBody({ chartData, selectedCooks, curves, showAvgLine, height = 220
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
         <XAxis
           dataKey="t"
-          ticks={chartData.filter(point => point.t % 60 === 0).map(point => point.t)}
-          tickFormatter={v => `${Math.floor(v / 60)}h`}
+          type="number"
+          domain={[0, 'dataMax']}
+          ticks={timeTicks(chartData)}
+          tickFormatter={formatElapsed}
           stroke="var(--ash)"
           tick={{ fill: 'var(--text3)', fontSize: 10 }}
         />
