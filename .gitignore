@@ -42,3 +42,6 @@ docs/private/
 .claude/.pending-commit-presha
 .claude/.pending-push-presha
 .pmb-hook-errors.log
+# Local experiments and uncommitted QA screenshots
+.flame-spike-tmp/
+docs/qa/evidence/**/*.png
