@@ -163,9 +163,9 @@ export default function DashboardTab({ cooks, activeCook, allActiveCooks, livePr
       )}
 
       {cooks.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--text3)' }}>
-          <Flame size={48} style={{ color: 'var(--ember)', opacity: 0.3, marginBottom: 12 }} />
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, marginBottom: 8 }}>No cooks yet</div>
+        <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--text2)' }}>
+          <Flame size={48} style={{ color: 'var(--ember)', opacity: 0.55, marginBottom: 12 }} />
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: 'var(--text)', marginBottom: 8 }}>No cooks yet</div>
           <div style={{ fontSize: 13 }}>Start your first cook to see stats here.</div>
         </div>
       )}

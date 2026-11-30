@@ -326,9 +326,19 @@ export default function App() {
   ];
 
   const gatewayHealth = computeGatewayHealth(gatewayState, telemetryProbes);
+  const pageTitle = isDetail ? 'Cook Details'
+    : tab === 'dashboard' ? 'Home'
+    : tab === 'active' ? (view === 'new' || !activeCook ? 'Cook' : (activeCook.name || 'Active Cook'))
+    : tab === 'history' ? 'Cook History'
+    : tab === 'analytics' ? 'Analytics'
+    : tab === 'guide' ? 'Smoking Guides'
+    : tab === 'recipes' ? 'Recipes'
+    : tab === 'devices' ? 'Devices'
+    : tab === 'more' ? 'More'
+    : 'PitLogic';
 
   return (
-    <div id="root">
+    <div className="app-shell">
       <div className="background-fire" aria-hidden="true" />
 
       <MultiCookBar activeCooks={allActiveCooks} />
@@ -400,34 +410,40 @@ export default function App() {
       </aside>
 
       {/* Main area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div className="app-main">
         {/* Header */}
-        <header style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '1rem',
-          background: 'linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%)',
-          borderBottom: '1px solid var(--border)',
-          position: 'sticky', top: 0, zIndex: 10,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-            <img src={pitlogicMark} alt="" aria-hidden="true" width={30} height={30}
-              style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700,
-              color: 'var(--ember)', letterSpacing: '0.04em', lineHeight: 1 }}>PitLogic</div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <button aria-label="Settings" onClick={() => setShowSettings(true)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 6, borderRadius: 8 }}>
-              <Settings size={18} />
-            </button>
-            {activeId && activeCook && tab !== 'active' && (
-              <button className="btn" style={{ borderColor: 'rgba(255,107,53,0.4)', color: 'var(--ember)',
-                display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}
-                onClick={() => handleNavClick('active')}>
-                <span className="live-pulse" style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--ember)', display: 'inline-block' }} />
-                Active Cook
+        <header className="app-header">
+          <div className="app-header-inner">
+            <div>
+              <div className="header-brand-mobile">
+                <img src={pitlogicMark} alt="" aria-hidden="true" width={30} height={30}
+                  style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700,
+                  color: 'var(--ember)', letterSpacing: '0.04em', lineHeight: 1 }}>PitLogic</div>
+              </div>
+              <div className="header-page-title">{pageTitle}</div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button aria-label="Settings" className="header-settings-mobile" onClick={() => setShowSettings(true)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 6, borderRadius: 8 }}>
+                <Settings size={18} />
               </button>
-            )}
+              {activeId && activeCook && tab !== 'active' && (
+                <button className="btn" style={{ borderColor: 'rgba(255,107,53,0.4)', color: 'var(--ember)',
+                  display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}
+                  onClick={() => handleNavClick('active')}>
+                  <span className="live-pulse" style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--ember)', display: 'inline-block' }} />
+                  Active Cook
+                </button>
+              )}
+              {!activeId && (tab === 'history' || tab === 'analytics') && (
+                <button className="btn header-desktop-action" style={{ borderColor: 'rgba(255,107,53,0.4)', color: 'var(--ember)',
+                  alignItems: 'center', gap: 6, fontSize: 12 }}
+                  onClick={() => { setTab('active'); setView('new'); setDetailId(null); }}>
+                  <Flame size={14} /> Start a cook
+                </button>
+              )}
+            </div>
           </div>
         </header>
 
