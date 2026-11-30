@@ -26,6 +26,7 @@
   --surface-warm:   linear-gradient(160deg, #0F0B08, #120A06);
   --radius:        10px;
   --radius-lg:     14px;
+  --sidebar-width: 228px;
   --font:          'Inter', system-ui, sans-serif;
   --font-display:  'Oswald', sans-serif;
   --mono:          'JetBrains Mono', 'Fira Mono', monospace;
@@ -75,6 +76,60 @@ body {
   min-height: 100vh;
 }
 
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+  flex: 1;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+.app-header {
+  padding: 0.875rem 1rem;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.header-brand-mobile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.header-page-title {
+  display: none;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.header-desktop-action {
+  display: none;
+}
+
 .app-content {
   flex: 1;
   max-width: 800px;
@@ -83,10 +138,22 @@ body {
   padding: 1rem 1rem 100px;
 }
 
+.cook-setup,
+.devices-panel {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
 @media (min-width: 769px) {
-  #root { flex-direction: row; }
-  .app-sidebar { width: 220px; flex-shrink: 0; }
-  .app-content { padding: 1.5rem 2rem 2rem; }
+  .app-shell { flex-direction: row; }
+  .app-sidebar { width: var(--sidebar-width); flex-shrink: 0; }
+  .app-header { padding: 0.9rem 2.5rem; }
+  .app-header-inner { max-width: 1080px; }
+  .app-content { max-width: 1080px; padding: 2rem 2.5rem 3rem; }
+  .header-brand-mobile,
+  .header-settings-mobile { display: none !important; }
+  .header-page-title { display: block; }
+  .header-desktop-action { display: inline-flex; }
 }
 
 /* ── Typography ── */
@@ -470,6 +537,15 @@ label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 4px
 }
 
 [data-theme="light"] .background-fire { opacity: 0.16; }
+
+@media (min-width: 769px) {
+  .background-fire {
+    left: calc(50% + var(--sidebar-width) / 2);
+    width: min(calc(100vw - var(--sidebar-width)), 760px);
+    opacity: 0.20;
+  }
+  [data-theme="light"] .background-fire { opacity: 0.13; }
+}
 
 /* ── Star rating ── */
 .star { font-size: 20px; cursor: pointer; transition: transform .1s; }
