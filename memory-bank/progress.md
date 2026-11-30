@@ -13,13 +13,24 @@ lineage: initial
 
 # Progress Tracker
 
+## Adversarial review follow-ups — 2026-11-28
+
+- [x] #16 (`38c6047`): private, unlicensed ThermaConnect README copy removed from `main`; link note added; `providerGuardrails.md` corrected.
+- [x] #17 (`7640695`): hooks run from the project dir; Stop hook removed; `update-reviewed` and pre-push first-push scans fixed; hook docs corrected.
+- [x] #18 (`1890e49`): Compare chart time axis always labelled; 361/361 tests (33 files).
+- [x] Memory bank, README test count and `.gitignore` (`.flame-spike-tmp/`, QA screenshots) brought up to date.
+- [ ] Vendor README history purge (rewrite plus GitHub Support), pending the user's ThermoWorks access terms.
+- [ ] Confirm whether the gateway ID in `ThermoWorksAdapter.test.ts` is a real serial; replace it if so.
+- [ ] Harden dangerous-command matching (substring-based today); stop review reminders firing on mere mentions.
+
 ## PR #12 merged and deployed — 2026-11-27
 
 - [x] PR #12 merged to `main` as `a3b505d` (2026-11-25) and deployed to GitHub Pages; 357/357 tests and build passed before merge.
 - [x] Live-site smoke test passed (start/log/reload/end cook, Settings, Devices) with no console errors.
 - [x] Chart rendering fixes (359/359 tests) merged via PR #13 as `809b9c4` and verified live: hourly compare ticks, expanded chart sized with no warnings, title color fixed.
 - [ ] Service worker is stale-while-revalidate: the first visit after a deploy shows the previous build, and the next load gets the new one.
-- [ ] PMB tooling 1.2.1 upgrade preserved on local branch `chore/pmb-1.2.1` — needs its own PR.
+- [x] PMB tooling 1.2.1 upgrade merged via PR #15 as `a8274fe`, adapted: auto-compact stays 50, review gate reminds (no deny), git/npx/python auto-allows removed, memory-bank prompt hook kept, PreCompact visible with end-of-heading date match.
+- [x] Cleanup: merged PR branches (#12–#15) deleted locally and on GitHub; `pmb-upgrade-wt` and `frosty-hellman` worktrees removed.
 - [ ] Remaining release gates: real RFX hardware, iPhone Safari/Android Chrome, unattended long cook; 8 pre-existing `tsc` diagnostics.
 
 ## Compare chart regression check — 2026-11-25
@@ -28,7 +39,7 @@ lineage: initial
 - [x] Current shared snapshot passed 359/359 tests; production build, changed-file ESLint and diff check passed for this edit. Existing large-chunk warning remains.
 - [ ] Stage B storage/recording proof and B3 analytics/history gate remain separate; no integration or deployment from this check.
 
-**Last Updated**: 2026-11-27
+**Last Updated**: 2026-11-28
 
 ## RFX setup research — 2026-11-12
 

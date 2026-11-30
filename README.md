@@ -28,7 +28,7 @@ An independent BBQ cook logging and analytics platform. Track temperature probes
 - React 19 + Vite (JavaScript/JSX); TypeScript in `src/lib/` only
 - Recharts for charts, Lucide icons, Zod for provider-boundary validation
 - localStorage only — no backend, no accounts
-- Vitest + Testing Library (169 passing, 16 files)
+- Vitest + Testing Library (361 passing, 33 files)
 - GitHub Actions → GitHub Pages for CI/CD
 
 ## Getting Started

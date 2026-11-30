@@ -13,17 +13,27 @@ lineage: initial
 
 # Active Context - Current State
 
+## Adversarial review follow-ups — 2026-11-28
+
+An adversarial review of the #12–#15 merges (repo state, hooks, chart change) led to three more merged PRs, all deployed:
+
+- **#16 (`38c6047`)**: removed `docs/RFX-README.md`, a full copy of the ThermaConnect README. GitHub reports that source repository as private with no license, so the copy conflicted with the ThermoWorks no-redistribution rule. `docs/THERMACONNECT.md` now links to the source; a local-only copy may live in gitignored `docs/private/`; `providerGuardrails.md` no longer calls the protocol "open". The file is still in git history and in PR #12's commits. Full removal (history rewrite plus a GitHub Support purge) is deferred until the user checks their ThermoWorks access terms.
+- **#17 (`7640695`)**: hook commands `cd` to `$CLAUDE_PROJECT_DIR` first (before, a session working in a subfolder silently skipped every hook); Stop hook removed; `update-reviewed` reads `tool_input.file_path`; pre-push secret and size checks now scan a branch's first push; review markers and the hook error log are gitignored; hook docs describe the real JSON-deny mechanism. Known limit: the dangerous-command blocker matches fixed substrings, so it blocks commands that only mention a pattern and misses reordered flags. GitHub branch protection on `main` (force-push and deletion blocked, admins included) is the backstop.
+- **#18 (`1890e49`)**: the Compare chart's time axis is numeric and its ticks come from the time range (hourly, or every 15 minutes under an hour). Fixes missing labels from #13 for cooks whose first reading is after minute 0. Verified with real Recharts in the dev server.
+
+Still open from the review: a gateway ID in `ThermoWorksAdapter.test.ts` may be a real device serial (awaiting the user); the QA `.mjs` scripts hardcode local user paths; `standards/` links to a missing `extensions/` folder; `public/sw.js` never versions its cache and has no offline fallback.
+
 ## PR #12 merged and deployed — 2026-11-27
 
 PR #12 (`backlog/rfx-sdk-capabilities`, head `e6f2887`, including all QA-001–005 fixes, Stage A and the realistic flame background) merged to `main` as `a3b505d` on 2026-11-25 and auto-deployed to GitHub Pages (`https://unyieldingclaw-dev.github.io/pitlogic/`). Live smoke test passed with no console errors: start cook, manual 155°F/225°F reading persisted across reload, Settings, Devices/gateway setup render, end-cook confirmation stored the cook as complete. Not verified live: broker connection, BLE provisioning, real hardware, native mobile, long cooks. The release gates in `docs/qa/AUDIT_SUMMARY.md` still apply even though the code is deployed.
 
-Local repo housekeeping: local `main` had an unpushed July commit `c3daab7` (PMB tooling 1.2.0→1.2.1, 43 files: hooks, settings, scripts, standards, CLAUDE.md). It is preserved on local-only branch `chore/pmb-1.2.1`; local `main` was reset to `origin/main`. That upgrade still needs its own PR. The Compare/Temp chart fixes below were merged via PR #13 (`809b9c4`) and verified on the live site. `.flame-spike-tmp/` is a full repo copy from flame experiments; vitest picks up its tests (doubling the count), so delete it or exclude it.
+Tooling: the July PMB 1.2.1 upgrade (`c3daab7`, never pushed until now) merged via PR #15 (`a8274fe`) with project-specific adaptations. Auto-compact stays 50 (read it from `.claude/settings.json`; docs no longer restate it). The commit/push review gate is advisory: a reminder reaches Claude as additionalContext, confirmed live. Dangerous-command blocking covers both Bash and PowerShell tools. `.githooks` (pre-commit/pre-push) are active via `core.hooksPath`. Merged branches and the extra worktrees were cleaned up; the Codex worktree `codex/recording-storage-proof` (Stage B proof) was left intact. The Compare/Temp chart fixes below were merged via PR #13 (`809b9c4`) and verified on the live site. `.flame-spike-tmp/` is a full repo copy from flame experiments; vitest picks up its tests (doubling the count), so delete it or exclude it.
 
 ## Compare chart verification — 2026-11-25
 
 Isolated Chrome reproduction with synthetic completed Brisket cooks confirmed the inline Compare chart and expanded overlay render four plotted lines at desktop and mobile widths without horizontal overflow. Expanding previously emitted two transient Recharts `width(-1)/height(-1)` warnings before container measurement; `CompareChart.jsx` now provides a positive initial dimension only for the expanded chart. Browser rerun measured 1400×803 expanded and 316×220 mobile SVGs with no sizing warnings. Current shared snapshot: 359/359 tests; build and changed-file ESLint passed for this edit. Existing large-chunk build warning remains. No storage work was changed or merged; Stage B remains separately gated. Local dev preview is available at `http://127.0.0.1:5190/pitlogic/`.
 
-**Last Updated**: 2026-11-27
+**Last Updated**: 2026-11-28
 
 ## RFX setup documentation verified — 2026-11-12
 
@@ -47,7 +57,7 @@ User agreed to the recommended Stage B storage/recording proof after the Stage A
 
 ## Interactive walkthrough preview — 2026-11-01
 
-After user agreed to a walkthrough, opened integrated production preview at `http://127.0.0.1:5181/pitlogic/` (separate origin from prior QA port). CUA verified initially empty Home, essentials-first setup, 250 F target and named-probe draft preserved through Devices, manual 155 F food/225 F smoker logging, end confirmation, completed History and Home return. Only synthetic local cook data was created; no broker credentials or hardware used. Current screenshot: `docs/qa/evidence/stage-a/walkthrough-home.png`. Chrome tab 795625493 is left on Home for user feedback; loopback preview session 21816 remains running intentionally. User's own usability assessment is pending; no product code changes in this walkthrough.
+After user agreed to a walkthrough, opened integrated production preview at `http://127.0.0.1:5181/pitlogic/` (separate origin from prior QA port). CUA verified initially empty Home, essentials-first setup, 250 F target and named-probe draft preserved through Devices, manual 155 F food/225 F smoker logging, end confirmation, completed History and Home return. Only synthetic local cook data was created; no broker credentials or hardware used. Current screenshot: `docs/qa/evidence/stage-a/walkthrough-home.png`. User's own usability assessment is pending; no product code changes in this walkthrough.
 
 ## Stage A local integration — 2026-11-01
 
@@ -121,9 +131,9 @@ The historical project status below predates this audit and may describe older t
 
 ## Current Focus
 
-ThermoWorks live probe pipeline is merged to main and deployed. Recent work has layered on top of it: CSV replay (PR #7), copy/paste Live Device config for cross-device transfer, ThermoWorks channel labels, and a settings-sheet backdrop-click fix (PRs #9, #10). In parallel, `backlog/rfx-sdk-capabilities` (PR #12) built Device Health, bidirectional device config, completed-cook CSV import, and the BLE provisioning wizard on the same telemetry foundation — merged into this branch from main to reconcile both feature sets before landing.
+All feature work through PR #18 is merged to `main` and deployed to GitHub Pages. Remaining work: the real-device release gates (RFX hardware, iPhone Safari / Android Chrome, an unattended long cook), the Stage B storage/recording proof (unmerged branch `codex/recording-storage-proof`; next gate B3), and the open items in the 2026-11-28 entry above.
 
-**Branch**: `backlog/rfx-sdk-capabilities`, merging `origin/main` to reconcile with PRs #7/#9/#10. GitHub Pages auto-deploying from `main`.
+**Branch**: `main`. GitHub Pages auto-deploys from `main`.
 
 ## What's Working
 
@@ -206,12 +216,12 @@ All 22 operations from the testing agent flow plan are complete:
 
 | File | Purpose |
 |------|---------|
-| `src/App.jsx` | Root — all state, nav, wiring; imports `useLiveProbes`/`useTelemetryStore`/`useCsvProvider`, passes `liveProbes`/`gatewayHealth` to DashboardTab + SettingsSheet |
+| `src/App.jsx` | Root — all state, nav, wiring; imports `useLiveProbes`/`useTelemetryStore`/`useCsvProvider`, passes telemetry state (`liveProbes`, `gatewayHealth`) to DashboardTab and DevicesPanel |
 | `src/hooks/useLiveProbes.js` | Subscribes to globalStore, manages stale check, returns `Map<probeId, ProbeState>` |
 | `src/lib/telemetry/store/globalStore.ts` | Singleton: `TelemetryStore` wired to `globalEventBus` — the domain boundary crossing point |
 | `src/lib/providers/adapters/thermoworks/ThermoWorksAdapter.ts` | ThermaConnect MQTT adapter: topics `/probes/+/events`, `/devices/+/events`, `/devices/+/state`, `/devices/+/config`; `channels[]` array; probeId `{topicId}-ch{channelNumber}`. Gateway-level state summary (wifi/battery/firmware/units) flows through `subscribe()`/globalEventBus for Device Health; full per-channel state (labels/alarms) stays hook-local via `subscribeDeviceMeta()` for Channel Labels |
 | `src/lib/providers/adapters/thermoworks/ThermoWorksBleProvisioner.ts` | Web Bluetooth GATT provisioning (connect/scanWifiNetworks/provision) behind `useBleProvisioning.js` |
-| `src/components/BleProvisioningWizard.jsx` | BLE device setup wizard, reachable from Settings' "Set Up New Device" card |
+| `src/components/BleProvisioningWizard.jsx` | BLE device setup wizard, opened from DevicesPanel's "Set up a new gateway" section |
 | `src/components/DeviceSettingsCard.jsx` | Per-gateway channel labels/alarms/interval editor, backed by `publishConfig()` |
 | `src/utils/deviceHealth.js` | `computeGatewayHealth(gatewayState, telemetryProbes)` — derives the Device Health panel's per-gateway view |
 | `src/hooks/useStorage.js` | localStorage `pitlogic-v5` (cooks, activeCooks, dis) |
@@ -225,7 +235,8 @@ All 22 operations from the testing agent flow plan are complete:
 | `src/utils/analytics.js` | All analytics + stall detection |
 | `src/utils/dataPortability.js` | Export/import pure functions |
 | `src/components/DashboardTab.jsx` | Dashboard — includes "Live Readings" card when `liveProbes.size > 0` |
-| `src/components/SettingsSheet.jsx` | Backup/restore + My Defaults + Live Device section with probe list |
+| `src/components/SettingsSheet.jsx` | Backup/restore, My Defaults, theme (device settings moved to DevicesPanel) |
+| `src/components/DevicesPanel.jsx` | Broker connection, live readings, Device Health, device settings, new-gateway setup (More → Devices, or Connect probes) |
 | `src/hooks/usePrefs.js` | Per-cut temp preferences, localStorage `pitlogic-prefs-v1` |
 | `src/data/meats.js` | Meat categories + cuts lists |
 | `src/data/cuts.js` | Cut guides (temps, stages, pellets, tips) |
