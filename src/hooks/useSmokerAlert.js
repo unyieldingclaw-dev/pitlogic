@@ -48,7 +48,7 @@ export function useSmokerAlert(activeCook) {
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification('PitLogic — Smoker temp low!', {
             body: `Pit dropped to ${lastSmok.temp}°F (alarm: ${alarm.threshold}°F)`,
-            icon: '/favicon.svg',
+            icon: `${import.meta.env.BASE_URL}icon-192.png`,
           });
         }
       }

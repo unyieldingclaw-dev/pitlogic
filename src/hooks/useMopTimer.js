@@ -30,7 +30,7 @@ export function useMopTimer(activeCook, onSprayEvent) {
           if ('Notification' in window && Notification.permission === 'granted') {
             new Notification('PitLogic — Time to spray!', {
               body: mop.label ? `Apply: ${mop.label}` : 'Apply your mop or spray now.',
-              icon: '/favicon.svg',
+              icon: `${import.meta.env.BASE_URL}icon-192.png`,
             });
           }
           return 0;

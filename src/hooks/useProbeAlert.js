@@ -27,7 +27,7 @@ export function useProbeAlert(activeCook) {
       if ('Notification' in window && Notification.permission === 'granted') {
         new Notification(`PitLogic — ${probe.name} at target!`, {
           body: `${probe.name} reached ${probe.target}°F`,
-          icon: '/favicon.svg',
+          icon: `${import.meta.env.BASE_URL}icon-192.png`,
         });
       }
     });

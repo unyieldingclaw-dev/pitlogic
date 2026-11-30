@@ -25,6 +25,8 @@ import SettingsSheet from './components/SettingsSheet';
 import MoreTab from './components/MoreTab';
 import DevicesPanel from './components/DevicesPanel';
 import BleProvisioningWizard from './components/BleProvisioningWizard';
+import pitlogicMark from './assets/pitlogic-mark.png';
+import pitlogicLockup from './assets/pitlogic-lockup.png';
 
 export default function App() {
   const [tab, setTab]               = useState('dashboard');
@@ -307,8 +309,8 @@ export default function App() {
   if (!loaded) return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center',
       height: '100vh', background: 'var(--bg)', flexDirection: 'column', gap: 16 }}>
-      <div style={{ fontFamily: 'var(--font-display)', fontSize: 36, color: 'var(--ember)',
-        textShadow: '0 0 30px rgba(255,107,53,0.6)', letterSpacing: '0.1em' }}>PitLogic</div>
+      <img src={pitlogicLockup} alt="PitLogic" width={160} height={160}
+        style={{ borderRadius: 20, display: 'block' }} />
       <div style={{ fontSize: 12, color: 'var(--text3)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Loading your cooks…</div>
     </div>
   );
@@ -350,16 +352,19 @@ export default function App() {
         padding: '1.5rem 0', minHeight: '100vh', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto',
       }} id="app-sidebar">
         <div style={{ padding: '0 1.25rem 1.5rem', borderBottom: '1px solid var(--border2)', marginBottom: '1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, color: 'var(--ember)',
-              textShadow: '0 0 20px rgba(255,107,53,0.5)', letterSpacing: '0.05em' }}>PitLogic</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <img src={pitlogicMark} alt="" aria-hidden="true" width={36} height={36}
+                style={{ borderRadius: 8, display: 'block', flexShrink: 0 }} />
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, color: 'var(--ember)',
+                letterSpacing: '0.04em', lineHeight: 1 }}>PitLogic</div>
+            </div>
             <button aria-label="Settings" onClick={() => setShowSettings(true)}
               style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)',
-                padding: 4, borderRadius: 6, marginTop: 4 }}>
+                padding: 4, borderRadius: 6 }}>
               <Settings size={16} />
             </button>
           </div>
-          <div style={{ fontSize: 9, letterSpacing: '0.15em', color: 'var(--text3)', marginTop: 2, textTransform: 'uppercase' }}>Cook Tracker</div>
         </div>
 
         {activeId && activeCook && (
@@ -404,10 +409,11 @@ export default function App() {
           borderBottom: '1px solid var(--border)',
           position: 'sticky', top: 0, zIndex: 10,
         }}>
-          <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <img src={pitlogicMark} alt="" aria-hidden="true" width={30} height={30}
+              style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700,
-              color: 'var(--ember)', textShadow: '0 0 16px rgba(255,107,53,0.4)', letterSpacing: '0.05em', lineHeight: 1 }}>PitLogic</div>
-            <div style={{ fontSize: 9, letterSpacing: '0.15em', color: 'var(--text3)', textTransform: 'uppercase' }}>Cook Tracker</div>
+              color: 'var(--ember)', letterSpacing: '0.04em', lineHeight: 1 }}>PitLogic</div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button aria-label="Settings" onClick={() => setShowSettings(true)}

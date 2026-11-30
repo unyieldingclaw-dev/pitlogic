@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/pitlogic-logo.png" alt="PitLogic" width="260" />
+</p>
+
 # PitLogic
 
 An independent BBQ cook logging and analytics platform. Track temperature probes, get low-temp alarms, detect stalls, predict finish times, and review cook history — all client-side with no backend.

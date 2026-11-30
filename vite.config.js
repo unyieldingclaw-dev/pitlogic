@@ -15,8 +15,9 @@ export default defineConfig({
         handler(html, ctx) {
           if (ctx.server) {
             return html
+              .replace('%BASE_URL%favicon.svg', '/favicon.svg')
               .replace('%BASE_URL%manifest.json', '/manifest.json')
-              .replace('%BASE_URL%icon.svg', '/icon.svg');
+              .replace('%BASE_URL%apple-touch-icon.png', '/apple-touch-icon.png');
           }
           return html;
         },
