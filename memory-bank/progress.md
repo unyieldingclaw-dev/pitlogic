@@ -4,7 +4,7 @@ review-cycle: 30d
 retention: rolling-3-months
 staleness-threshold: 30
 tags: [progress, completed, planned]
-last-reviewed: 2026-11-01
+last-reviewed: 2026-11-30
 compaction_generation: 0
 source_type: human
 confidence: high
@@ -12,6 +12,12 @@ lineage: initial
 ---
 
 # Progress Tracker
+
+## Copper branding (PR #20) and desktop layout (PR #21) — 2026-11-30
+
+- [x] PR #20 (`bf69679`): integrated approved underline-free copper PitLogic identity across app UI, ShareCard, PWA/Apple icons, README, and social preview; separate simplified SVG used for `public/favicon.svg`; notification hooks updated to `${import.meta.env.BASE_URL}icon-192.png`; `public/sw.js` bumped to `pitlogic-v4` with origin-safe `pitlogic-*` cache cleanup. Deployed and verified live.
+- [x] PR #21 (`b49bc2f`): removed duplicate `#root` wrapper, moved desktop branding/Settings exclusively to the sidebar with contextual page titles (`Home`, `Cook`, etc.) in the header, balanced `1080px` workspace / `720px` form widths, derived flame offset from `--sidebar-width: 228px`, and improved empty-state contrast. Verified `361/361` tests (33 files), build, and `768px`/`769px`/`1280px` scroll/sticky checks.
+- [x] Confirmed live on owner's installed Windows PWA: single sidebar logo, centered content, and brighter empty-state text. Noted that the installed app initially showed cached content and updated after refreshing (expected under `sw.js` stale-while-revalidate). No further design changes needed.
 
 ## Adversarial review follow-ups — 2026-11-28
 
@@ -39,7 +45,7 @@ lineage: initial
 - [x] Current shared snapshot passed 359/359 tests; production build, changed-file ESLint and diff check passed for this edit. Existing large-chunk warning remains.
 - [ ] Stage B storage/recording proof and B3 analytics/history gate remain separate; no integration or deployment from this check.
 
-**Last Updated**: 2026-11-28
+**Last Updated**: 2026-11-30
 
 ## RFX setup research — 2026-11-12
 

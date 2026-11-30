@@ -4,7 +4,7 @@ review-cycle: 7d
 retention: rolling-3-months
 staleness-threshold: 7
 tags: [current-focus, active]
-last-reviewed: 2026-11-01
+last-reviewed: 2026-11-30
 compaction_generation: 0
 source_type: human
 confidence: high
@@ -12,6 +12,14 @@ lineage: initial
 ---
 
 # Active Context - Current State
+
+## Copper branding (PR #20) and desktop layout (PR #21) deployed — 2026-11-30
+
+Two reviewed PRs were squash-merged to `main`, deployed to GitHub Pages (`https://unyieldingclaw-dev.github.io/pitlogic/`), and verified live (`361/361` tests, 33 files, clean production build):
+
+- **PR #20 (`bf69679`) — Copper brand identity**: Integrated PitLogic's approved underline-free copper artwork across desktop sidebar, mobile header, splash screen, Cook Share Card (`html2canvas` export verified), PWA/Apple icons (`icon-192.png`, `icon-512.png`, `icon-512-maskable.png`, `apple-touch-icon.png`), README lockup, and absolute HTTPS social preview (`social-preview.png`). Used a separate simplified SVG strictly for `public/favicon.svg`, updated the three notification hooks (`useMopTimer`, `useProbeAlert`, `useSmokerAlert`) to `${import.meta.env.BASE_URL}icon-192.png`, and updated `public/sw.js` to `pitlogic-v4` with cache deletion scoped to `pitlogic-*` so caches belonging to sibling apps on `unyieldingclaw-dev.github.io` are preserved.
+- **PR #21 (`b49bc2f`) — Desktop layout & contrast**: Removed the duplicate nested `#root` wrapper causing left-crowding at desktop widths; kept branding and Settings in the desktop sidebar while showing contextual page titles (`Home`, `Cook`, etc.) in the content header; expanded the desktop workspace to `1080px` while keeping forms at `720px`; derived ambient flame centering and width from `--sidebar-width: 228px`; and improved Dashboard empty-state readability (`var(--text)` heading, `var(--text2)` helper copy) over the flame backdrop. Verified zero horizontal overflow and sticky header/sidebar behavior at `768px`, `769px`, and `1280px`.
+- **Installed PWA verification**: Owner confirmed the updated layout on the installed Windows PWA (single sidebar logo, centered content, brighter empty-state text). Consistent with `public/sw.js`'s stale-while-revalidate strategy, the installed app initially displayed cached content and updated after refreshing. Saved cook data (`pitlogic-v5`) was preserved. No further design changes are needed.
 
 ## Adversarial review follow-ups — 2026-11-28
 
@@ -33,7 +41,7 @@ Tooling: the July PMB 1.2.1 upgrade (`c3daab7`, never pushed until now) merged v
 
 Isolated Chrome reproduction with synthetic completed Brisket cooks confirmed the inline Compare chart and expanded overlay render four plotted lines at desktop and mobile widths without horizontal overflow. Expanding previously emitted two transient Recharts `width(-1)/height(-1)` warnings before container measurement; `CompareChart.jsx` now provides a positive initial dimension only for the expanded chart. Browser rerun measured 1400×803 expanded and 316×220 mobile SVGs with no sizing warnings. Current shared snapshot: 359/359 tests; build and changed-file ESLint passed for this edit. Existing large-chunk build warning remains. No storage work was changed or merged; Stage B remains separately gated. Local dev preview is available at `http://127.0.0.1:5190/pitlogic/`.
 
-**Last Updated**: 2026-11-28
+**Last Updated**: 2026-11-30
 
 ## RFX setup documentation verified — 2026-11-12
 
