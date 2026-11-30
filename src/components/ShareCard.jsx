@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Share2, Download, Copy, X } from 'lucide-react';
 import { captureShareCard, downloadCanvas, copyCanvasToClipboard, svgToDataUrl } from '../utils/shareCard';
 import { dur, shortDate, PROBE_COLORS } from '../utils/helpers';
+import pitlogicMark from '../assets/pitlogic-mark.png';
 
 function OffscreenCard({ cook, chartImgUrl, id }) {
   const done = cook.endTime && cook.startTime;
@@ -13,10 +14,11 @@ function OffscreenCard({ cook, chartImgUrl, id }) {
       position: 'fixed', left: -9999, top: -9999,
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <div>
-          <div style={{ fontFamily: 'Oswald, sans-serif', fontSize: 32, color: '#FF6B35',
-            textShadow: '0 0 20px rgba(255,107,53,0.5)', letterSpacing: '0.05em' }}>PitLogic</div>
-          <div style={{ fontSize: 9, letterSpacing: '0.15em', color: '#6B6B65', textTransform: 'uppercase' }}>Cook Tracker</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img src={pitlogicMark} alt="" width={44} height={44}
+            style={{ borderRadius: 10, display: 'block', flexShrink: 0 }} />
+          <div style={{ fontFamily: 'Oswald, sans-serif', fontSize: 32, fontWeight: 700, color: '#FF6B35',
+            letterSpacing: '0.04em', lineHeight: 1 }}>PitLogic</div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontFamily: 'Oswald, sans-serif', fontSize: 22, fontWeight: 600 }}>{cook.name}</div>

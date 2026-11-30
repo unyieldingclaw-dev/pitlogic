@@ -1,4 +1,4 @@
-const CACHE = 'pitlogic-v3';
+const CACHE = 'pitlogic-v4';
 const SHELL = ['/pitlogic/'];
 
 self.addEventListener('install', e => {
@@ -9,7 +9,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k.startsWith('pitlogic-') && k !== CACHE).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
